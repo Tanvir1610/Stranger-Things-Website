@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Things</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #B11226;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hover-image {
+            width: 80px;
+            height: 80px;
+            border: none;
+            background: url('Vecna.avif') center/cover;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(177, 18, 38, 0.8);
+        }
+
+        .cursor.hover-text {
+            transform: scale(1.5);
+            background: rgba(177, 18, 38, 0.3);
+        }
+
+        /* Intro Animation */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeOut 1s ease 3s forwards;
+        }
+
+        .intro-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 8vw;
+            color: #B11226;
+            letter-spacing: 20px;
+            text-shadow: 0 0 20px #B11226, 0 0 40px #B11226, 0 0 60px #B11226;
+            animation: glowPulse 2s ease-in-out;
+        }
+
+        .intro-text span {
+            display: inline-block;
+            opacity: 0;
+            animation: letterAppear 0.1s ease forwards;
+        }
+
+        @keyframes letterAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 20px #B11226, 0 0 40px #B11226; }
+            50% { text-shadow: 0 0 30px #B11226, 0 0 60px #B11226, 0 0 90px #B11226; }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(177, 18, 38, 0.3);
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: #B11226;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px #B11226;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 300;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #B11226;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #B11226;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            margin-bottom: 50px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 6vw;
+            color: #fff;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(177, 18, 38, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero p {
+            font-size: 1.3vw;
+            color: #b0b0b0;
+            letter-spacing: 3px;
+            
+            line-height: 1.8;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-image-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            z-index: 2;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(177, 18, 38, 0.4);
+            transition: all 0.5s ease;
+        }
+
+        .hero-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('Vecna.avif') center/cover;
+            border-radius: 10px;
+            opacity: 0;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 80px rgba(177, 18, 38, 0.8);
+        }
+
+        .hero-image-container:hover .hero-image {
+            opacity: 0.3;
+        }
+
+        .hero-image-container:hover .hero-image-overlay {
+            opacity: 1;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 100px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: #B11226;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(177, 18, 38, 0.5);
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .about-text {
+            line-height: 1.9;
+            color: #c0c0c0;
+            font-size: 1.1rem;
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+        }
+
+        .about-text strong {
+            color: #B11226;
+            font-weight: 600;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('Vecna.avif') center/cover;
+            opacity: 0;
+            transition: all 0.4s ease;
+            border-radius: 8px;
+        }
+
+        .gallery-item:hover .gallery-img {
+            opacity: 0.2;
+            transform: scale(1.05);
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+            box-shadow: 0 10px 40px rgba(177, 18, 38, 0.8);
+        }
+
+        /* Blog Section */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .blog-card {
+            background: #151515;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid #252525;
+            position: relative;
+        }
+
+        .blog-image-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .blog-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.4s ease;
+        }
+
+        .blog-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('Vecna.avif') center/cover;
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .blog-card:hover .blog-image {
+            opacity: 0.2;
+        }
+
+        .blog-card:hover .blog-image-overlay {
+            opacity: 1;
+        }
+
+        .blog-content {
+            padding: 25px;
+        }
+
+        .blog-date {
+            color: #B11226;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .blog-card h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .blog-card p {
+            color: #a0a0a0;
+            line-height: 1.6;
+        }
+
+        /* Contact Section */
+        .contact-form {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #151515;
+            padding: 50px;
+            border-radius: 10px;
+            border: 1px solid #252525;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #808080;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            background: #0a0a0a;
+            border: 2px solid #252525;
+            border-radius: 5px;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #B11226;
+            box-shadow: 0 0 20px rgba(177, 18, 38, 0.3);
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label,
+        .form-group textarea:focus + label,
+        .form-group textarea:not(:placeholder-shown) + label {
+            top: -10px;
+            left: 15px;
+            font-size: 0.85rem;
+            color: #B11226;
+            background: #151515;
+            padding: 0 5px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: #B11226;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(177, 18, 38, 0.4);
+        }
+
+        .submit-btn:hover {
+            background: #8a0d1c;
+            box-shadow: 0 8px 30px rgba(177, 18, 38, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            color: #B11226;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 10vw; }
+            .hero p { font-size: 3vw; }
+            .hero-image-container { width: 300px; height: 300px; }
+            .about-content { grid-template-columns: 1fr; }
+            .nav-links { gap: 20px; }
+            h2 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Intro Animation -->
+    <div class="intro-overlay">
+        <div class="intro-text">
+            <span style="animation-delay: 0s;">S</span>
+            <span style="animation-delay: 0.1s;">T</span>
+            <span style="animation-delay: 0.2s;">R</span>
+            <span style="animation-delay: 0.3s;">A</span>
+            <span style="animation-delay: 0.4s;">N</span>
+            <span style="animation-delay: 0.5s;">G</span>
+            <span style="animation-delay: 0.6s;">E</span>
+            <span style="animation-delay: 0.7s;">R</span>
+            <span style="animation-delay: 0.9s;">T</span>
+            <span style="animation-delay: 1s;">H</span>
+            <span style="animation-delay: 1.1s;">I</span>
+            <span style="animation-delay: 1.2s;">N</span>
+            <span style="animation-delay: 1.3s;">G</span>
+            <span style="animation-delay: 1.4s;">S</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">STRANGER THINGS</div>
+        <ul class="nav-links">
+            <li><a href="#home">HOME</a></li>
+            <li><a href="#about">ABOUT</a></li>
+            <li><a href="#blog">BLOG</a></li>
+            <li><a href="#contact">CONTACT</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>THE UPSIDE DOWN AWAITS</h1>
+            <p>In the quiet town of Hawkins, darkness lurks beneath the surface. A place where nightmares become reality and friendship is the only light in the shadow.</p>
+        </div>
+        <div class="hero-image-container">
+            <img src="images.webp" alt="Stranger Things" class="hero-image">
+            <div class="hero-image-overlay"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <h2>THE STORY</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>In the fall of 1983, <strong>Hawkins, Indiana</strong> seemed like an ordinary small town. But when young Will Byers vanished into thin air, a supernatural mystery began to unfold that would change everything.</p>
+                
+                <p><strong>Eleven</strong>, a girl with extraordinary psychokinetic abilities, escaped from a secret government laboratory. Her arrival in Hawkins set in motion a chain of events that revealed the existence of the <strong>Upside Down</strong>—a dark parallel dimension filled with unspeakable horrors.</p>
+                
+                <p>Through five seasons, we've witnessed the evolution of terror. From the original Demogorgon to the Mind Flayer, and ultimately to <strong>Vecna</strong>—a malevolent entity with a twisted connection to Hawkins' past. Each season has deepened the mythology while exploring themes of friendship, sacrifice, and the resilience of the human spirit.</p>
+                
+                <p>The story of Mike, Dustin, Lucas, Will, Max, and Eleven is one of growing up in extraordinary circumstances, where every summer brings new terrors from dimensions unknown.</p>
+            </div>
+            <div class="image-gallery">
+                <img src="wp4969685.jpg" alt="Season 1" class="gallery-img">
+                <img src="HD-wallpaper-stranger-things-season-2-stranger-things-tv-shows.jpg" alt="Season 2" class="gallery-img">
+                <img src="1134.jpg" alt="Season 3" class="gallery-img">
+                <img src="wallpapersden.com_stranger-things-season-4-poster_1920x1080.jpg" alt="Season 4" class="gallery-img">
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog">
+        <h2>LATEST NEWS</h2>
+        <div class="blog-grid" id="blogGrid">
+            <!-- Blogs will be dynamically loaded here -->
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <h2>REACH OUT</h2>
+        <form class="contact-form" id="contactForm">
+            <div class="form-group">
+                <input type="text" id="name" placeholder=" " required>
+                <label for="name">Your Name</label>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" placeholder=" " required>
+                <label for="email">Your Email</label>
+            </div>
+            <div class="form-group">
+                <textarea id="message" placeholder=" " required></textarea>
+                <label for="message">Your Message</label>
+            </div>
+            <button type="submit" class="submit-btn">SEND MESSAGE</button>
+            <div class="success-message" id="successMessage">Message sent successfully!</div>
+        </form>
+    </section>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            const speed = 0.15;
+            cursorX += (mouseX - cursorX) * speed;
+            cursorY += (mouseY - cursorY) * speed;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor hover effects
+        const images = document.querySelectorAll('img:not(.hero-image):not(.hero-image-overlay)');
+        const textElements = document.querySelectorAll('a, h1, h2, h3, button');
+
+        images.forEach(img => {
+            img.addEventListener('mouseenter', () => cursor.classList.add('hover-image'));
+            img.addEventListener('mouseleave', () => cursor.classList.remove('hover-image'));
+        });
+
+        textElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover-text'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover-text'));
+        });
+
+        // Sticky Navbar
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Dynamic Blog Content
+        const blogPosts = [
+            {
+                title: "Season 5 Production Updates",
+                description: "Behind the scenes look at the final season filming in Atlanta. The Duffer Brothers promise an epic conclusion to the Hawkins saga.",
+                date: "JAN 02, 2026",
+                image: "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=400&h=250&fit=crop"
+            },
+            {
+                title: "The Evolution of Vecna",
+                description: "Exploring the terrifying transformation of Henry Creel into the most powerful villain the Upside Down has ever known.",
+                date: "DEC 28, 2025",
+                image: "1134.jpg"
+            },
+            {
+                title: "Eleven's Journey Complete",
+                description: "From test subject 011 to Hawkins' greatest defender, we trace the incredible arc of our favorite telekinetic hero.",
+                date: "DEC 20, 2025",
+                image: "Eleven.webp"
+            }
+        ];
+
+        function loadBlogs() {
+            const blogGrid = document.getElementById('blogGrid');
+            blogGrid.innerHTML = blogPosts.map(post => `
+                <div class="blog-card">
+                    <div class="blog-image-container">
+                        <img src="${post.image}" alt="${post.title}" class="blog-image">
+                        <div class="blog-image-overlay"></div>
+                    </div>
+                    <div class="blog-content">
+                        <div class="blog-date">${post.date}</div>
+                        <h3>${post.title}</h3>
+                        <p>${post.description}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        loadBlogs();
+
+        // Contact Form with Email
+        const contactForm = document.getElementById('contactForm');
+        const successMessage = document.getElementById('successMessage');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+
+            if (name && email && message) {
+                // Create mailto link
+                const subject = encodeURIComponent(`Stranger Things Contact: Message from ${name}`);
+                const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+                const mailtoLink = `mailto:vhoratanvir1610@gmail.com?subject=${subject}&body=${body}`;
+                
+                // Open default email client
+                window.location.href = mailtoLink;
+                
+                // Show success message
+                successMessage.style.display = 'block';
+                contactForm.reset();
+                
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
